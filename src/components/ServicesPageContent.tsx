@@ -5,7 +5,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { SERVICES_FALLBACK } from "@/lib/cms/services-fallback";
-import type { Service, ServicesPage } from "@/types/cms";
+import type { Service, ServicesPage, ServicesPageService } from "@/types/cms";
 
 export function ServicesPageContent({
   data,
@@ -23,10 +23,15 @@ export function ServicesPageContent({
       ? data.uniquenessItems
       : SERVICES_FALLBACK.uniquenessItems;
 
-  const slugForTitle = (title: string) =>
-    serviceDocs.find(
-      (s) => s.title.toLowerCase() === title.toLowerCase(),
+  // Prefer the stored link. Fall back to an exact title match for cards
+  // saved before serviceSlug existed.
+  const slugFor = (item: ServicesPageService) => {
+    if (item.serviceSlug && serviceDocs.some((s) => s.id === item.serviceSlug))
+      return item.serviceSlug;
+    return serviceDocs.find(
+      (s) => s.title.toLowerCase() === item.title.toLowerCase(),
     )?.id;
+  };
 
   return (
     <>
@@ -58,7 +63,7 @@ export function ServicesPageContent({
         <div className="container mx-auto px-6 md:px-10">
           <div className="space-y-0">
             {services.map((service, i) => {
-              const slug = slugForTitle(service.title);
+              const slug = slugFor(service);
               const ContentInner = (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16">
                   <div className="lg:col-span-5">

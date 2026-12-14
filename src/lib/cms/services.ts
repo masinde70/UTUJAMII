@@ -1,16 +1,15 @@
 import "server-only";
 import { adminDb } from "@/lib/firebase/admin";
 import type { Service, ServiceInput } from "@/types/cms";
+import { sortServicesByOrder } from "@/lib/cms/sort-services";
 
 const COLLECTION = "services";
 
 export async function getServices(): Promise<Service[]> {
-  const snapshot = await adminDb
-    .collection(COLLECTION)
-    .orderBy("order", "asc")
-    .get();
-  return snapshot.docs.map(
-    (doc) => ({ id: doc.id, ...doc.data() }) as Service,
+  // No orderBy here: Firestore would exclude services that have no `order`.
+  const snapshot = await adminDb.collection(COLLECTION).get();
+  return sortServicesByOrder(
+    snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }) as Service),
   );
 }
 

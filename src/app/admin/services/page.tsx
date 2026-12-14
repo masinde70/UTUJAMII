@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { collection, getDocs, orderBy, query } from "firebase/firestore";
+import { collection, getDocs } from "firebase/firestore";
 import { db } from "@/lib/firebase/client";
+import { sortServicesByOrder } from "@/lib/cms/sort-services";
 import type { Service } from "@/types/cms";
 import { ArrowUpRight, Plus } from "lucide-react";
 
@@ -12,11 +13,12 @@ export default function AdminServicesList() {
 
   useEffect(() => {
     (async () => {
-      const snap = await getDocs(
-        query(collection(db, "services"), orderBy("order", "asc")),
-      );
+      // No orderBy: services without an `order` must still appear in the list.
+      const snap = await getDocs(collection(db, "services"));
       setServices(
-        snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Service),
+        sortServicesByOrder(
+          snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Service),
+        ),
       );
     })();
   }, []);

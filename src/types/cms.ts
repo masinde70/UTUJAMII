@@ -184,6 +184,8 @@ export type HomePageInput = Omit<HomePage, "updatedAt">;
 export interface ServicesPageService {
   number: string;
   title: string;
+  /** Id of the service document this card links to. Survives renames. */
+  serviceSlug?: string;
   targets: string;
   description: string;
   capabilities: string[];

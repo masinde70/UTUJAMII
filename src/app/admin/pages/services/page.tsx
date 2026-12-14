@@ -4,8 +4,9 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { doc, getDoc, setDoc } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, setDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase/client";
+import { sortServicesByOrder } from "@/lib/cms/sort-services";
 import {
   ArrayField,
   Field,
@@ -17,6 +18,7 @@ import { SERVICES_FALLBACK } from "@/lib/cms/services-fallback";
 import type {
   ServicesPage,
   ServicesPageInput,
+  Service,
   ServicesPageService,
   UniquenessItem,
 } from "@/types/cms";
@@ -33,6 +35,18 @@ export default function EditServicesPage() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [d, setD] = useState<ServicesPageInput>(() => fallbackInput());
+  const [serviceOptions, setServiceOptions] = useState<Service[]>([]);
+
+  useEffect(() => {
+    (async () => {
+      const snap = await getDocs(collection(db, "services"));
+      setServiceOptions(
+        sortServicesByOrder(
+          snap.docs.map((s) => ({ id: s.id, ...s.data() }) as Service),
+        ),
+      );
+    })();
+  }, []);
 
   useEffect(() => {
     (async () => {
@@ -142,9 +156,22 @@ export default function EditServicesPage() {
               targets: "",
               description: "",
               capabilities: [],
+              serviceSlug: "",
             }}
             renderItem={(item, set) => (
               <>
+                <select
+                  value={item.serviceSlug ?? ""}
+                  onChange={(e) => set({ serviceSlug: e.target.value })}
+                  className={inputClass}
+                >
+                  <option value="">Not linked to a service page</option>
+                  {serviceOptions.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.title}
+                    </option>
+                  ))}
+                </select>
                 <div className="flex gap-2">
                   <input
                     type="text"
