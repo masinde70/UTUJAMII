@@ -55,7 +55,7 @@ export default async function ProjectsPage() {
                 key={project.id}
                 project={project}
                 index={i}
-                featured={i === 1}
+                featured={i % 2 === 1}
               />
             ))}
           </div>

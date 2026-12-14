@@ -56,9 +56,9 @@ export default function AdminProjectsList() {
         const ref = doc(db, "projects", sample.slug);
         const existing = await getDoc(ref);
         if (existing.exists()) continue;
-        const { slug, location, sector, ...input } = sample;
-        void location;
-        void sector;
+        // Seed docs carry slug, location and sector as metadata, not as fields.
+        const input: Record<string, unknown> = { ...sample };
+        for (const key of ["slug", "location", "sector"]) delete input[key];
         await setDoc(ref, { ...input, createdAt: now, updatedAt: now });
       }
       await load();

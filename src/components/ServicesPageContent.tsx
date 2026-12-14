@@ -1,19 +1,45 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
-import { SERVICES_FALLBACK } from "@/lib/cms/services-fallback";
-import type { ServicesPage } from "@/types/cms";
+import { ArrowUpRight } from "lucide-react";
+import {
+  FALLBACK_OVERVIEW_CARDS,
+  SERVICES_FALLBACK,
+} from "@/lib/cms/services-fallback";
+import { sortServicesByOrder } from "@/lib/cms/sort-services";
+import type { Service, ServicesPage, ServicesPageService } from "@/types/cms";
 
-export function ServicesPageContent({ data }: { data: ServicesPage }) {
-  const services =
-    data.services.length > 0 ? data.services : SERVICES_FALLBACK.services;
+type OverviewCard = ServicesPageService & { id?: string };
+
+export function ServicesPageContent({
+  data,
+  serviceDocs = [],
+}: {
+  data: ServicesPage;
+  serviceDocs?: Service[];
+}) {
   const sectors =
     data.sectors.length > 0 ? data.sectors : SERVICES_FALLBACK.sectors;
   const uniqueness =
     data.uniquenessItems.length > 0
       ? data.uniquenessItems
       : SERVICES_FALLBACK.uniquenessItems;
+
+  // Every service document becomes a card, numbered in service order and
+  // linked to its own page. The curated cards are only a fallback.
+  const cards: OverviewCard[] =
+    serviceDocs.length > 0
+      ? sortServicesByOrder(serviceDocs).map((s, i) => ({
+          id: s.id,
+          number: String(i + 1).padStart(2, "0"),
+          title: s.title,
+          targets: s.overviewAudience ?? "",
+          description: s.summary,
+          capabilities: s.overviewCapabilities ?? [],
+        }))
+      : FALLBACK_OVERVIEW_CARDS;
 
   return (
     <>
@@ -44,21 +70,15 @@ export function ServicesPageContent({ data }: { data: ServicesPage }) {
       <section className="pb-20 md:pb-28 bg-background">
         <div className="container mx-auto px-6 md:px-10">
           <div className="space-y-0">
-            {services.map((service, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.6, delay: 0.05 }}
-                className="border-t border-border py-12 md:py-16"
-              >
+            {cards.map((service, i) => {
+              const slug = service.id;
+              const ContentInner = (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16">
                   <div className="lg:col-span-5">
                     <span className="text-[12px] text-muted-foreground tracking-[0.15em] uppercase block mb-4">
                       {service.number}
                     </span>
-                    <h2 className="font-serif text-[clamp(1.5rem,2.5vw,2rem)] font-normal text-foreground leading-snug mb-4">
+                    <h2 className="font-serif text-[clamp(1.5rem,2.5vw,2rem)] font-normal text-foreground leading-snug mb-4 transition-colors duration-500 group-hover:text-primary">
                       {service.title}
                     </h2>
                     <p className="text-[12px] text-accent uppercase tracking-[0.1em]">
@@ -70,7 +90,7 @@ export function ServicesPageContent({ data }: { data: ServicesPage }) {
                     <p className="text-[15px] text-muted-foreground leading-[1.8] mb-8">
                       {service.description}
                     </p>
-                    <div className="flex flex-wrap gap-3">
+                    <div className="flex flex-wrap gap-3 mb-6">
                       {service.capabilities.map((cap) => (
                         <span
                           key={cap}
@@ -80,10 +100,41 @@ export function ServicesPageContent({ data }: { data: ServicesPage }) {
                         </span>
                       ))}
                     </div>
+                    {slug && (
+                      <span className="inline-flex items-center gap-1.5 text-[12px] uppercase tracking-[0.22em] text-foreground font-medium">
+                        <span className="relative">
+                          Read more
+                          <span className="absolute -bottom-0.5 left-0 w-full h-px bg-foreground/40 group-hover:bg-accent transition-colors duration-500" />
+                        </span>
+                        <ArrowUpRight
+                          size={12}
+                          className="transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
+                        />
+                      </span>
+                    )}
                   </div>
                 </div>
-              </motion.div>
-            ))}
+              );
+
+              return (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-50px" }}
+                  transition={{ duration: 0.6, delay: 0.05 }}
+                  className="border-t border-border py-12 md:py-16"
+                >
+                  {slug ? (
+                    <Link href={`/services/${slug}`} className="group block">
+                      {ContentInner}
+                    </Link>
+                  ) : (
+                    ContentInner
+                  )}
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </section>

@@ -1,8 +1,10 @@
 import React from "react";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Calendar, Twitter, Linkedin, Facebook } from "lucide-react";
 import { MarkdownBody } from "@/components/MarkdownBody";
+import { PhotoGallery } from "@/components/PhotoGallery";
 import { getNewsBySlug } from "@/lib/cms/news";
 
 export const revalidate = 60;
@@ -28,10 +30,14 @@ export default async function NewsArticlePage({
         {article.mainImage ? (
           <>
             <div className="absolute inset-0 w-full h-full overflow-hidden">
-              <img
+              <Image
                 src={article.mainImage.url}
                 alt={article.mainImage.alt}
-                className="w-full h-full object-cover scale-105 animate-[slowZoom_20s_ease-in-out_infinite_alternate]"
+                fill
+                priority
+                unoptimized
+                sizes="100vw"
+                className="object-cover scale-105 animate-[slowZoom_20s_ease-in-out_infinite_alternate]"
               />
             </div>
             <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent opacity-90" />
@@ -122,29 +128,7 @@ export default async function NewsArticlePage({
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 auto-rows-[300px]">
-              {article.gallery.map((image, index) => {
-                let spanClass = "col-span-1 row-span-1";
-                if (index % 5 === 0)
-                  spanClass = "col-span-1 sm:col-span-2 row-span-2";
-                else if (index % 7 === 0) spanClass = "col-span-1 row-span-2";
-
-                return (
-                  <div
-                    key={index}
-                    className={`bg-muted rounded-3xl overflow-hidden relative group shadow-md hover:shadow-2xl transition-all duration-700 ${spanClass}`}
-                  >
-                    <img
-                      src={image.url}
-                      alt={image.alt}
-                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000 ease-out"
-                    />
-                    <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/20 mix-blend-multiply transition-colors duration-700" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-                  </div>
-                );
-              })}
-            </div>
+            <PhotoGallery images={article.gallery} />
           </div>
         )}
       </div>

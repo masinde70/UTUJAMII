@@ -17,7 +17,6 @@ import { SERVICES_FALLBACK } from "@/lib/cms/services-fallback";
 import type {
   ServicesPage,
   ServicesPageInput,
-  ServicesPageService,
   UniquenessItem,
 } from "@/types/cms";
 
@@ -33,7 +32,6 @@ export default function EditServicesPage() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [d, setD] = useState<ServicesPageInput>(() => fallbackInput());
-
   useEffect(() => {
     (async () => {
       const snap = await getDoc(doc(db, "pages", "services"));
@@ -45,7 +43,6 @@ export default function EditServicesPage() {
         setD({
           ...fb,
           ...saved,
-          services: saved.services?.length > 0 ? saved.services : fb.services,
           sectors: saved.sectors?.length > 0 ? saved.sectors : fb.sectors,
           uniquenessItems:
             saved.uniquenessItems?.length > 0
@@ -129,61 +126,6 @@ export default function EditServicesPage() {
               className={inputClass}
             />
           </Field>
-        </Section>
-
-        <Section title="Services">
-          <ArrayField<ServicesPageService>
-            label="Services"
-            items={d.services}
-            onChange={(next) => patch("services", next)}
-            empty={{
-              number: "",
-              title: "",
-              targets: "",
-              description: "",
-              capabilities: [],
-            }}
-            renderItem={(item, set) => (
-              <>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    placeholder="Number (e.g. 01)"
-                    value={item.number}
-                    onChange={(e) => set({ number: e.target.value })}
-                    className={`${inputClass} w-24`}
-                  />
-                  <input
-                    type="text"
-                    placeholder="Title"
-                    value={item.title}
-                    onChange={(e) => set({ title: e.target.value })}
-                    className={inputClass}
-                  />
-                </div>
-                <input
-                  type="text"
-                  placeholder="Targets (comma-separated audience)"
-                  value={item.targets}
-                  onChange={(e) => set({ targets: e.target.value })}
-                  className={inputClass}
-                />
-                <textarea
-                  placeholder="Description"
-                  rows={4}
-                  value={item.description}
-                  onChange={(e) => set({ description: e.target.value })}
-                  className={inputClass}
-                />
-                <StringArrayField
-                  label="Capabilities"
-                  values={item.capabilities}
-                  onChange={(next) => set({ capabilities: next })}
-                  placeholder="Capability"
-                />
-              </>
-            )}
-          />
         </Section>
 
         <Section title="Sectors">

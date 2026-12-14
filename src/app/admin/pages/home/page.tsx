@@ -4,8 +4,9 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { doc, getDoc, setDoc } from "firebase/firestore";
+import { deleteField, doc, getDoc, setDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase/client";
+import { CloudinaryUpload } from "@/components/admin/CloudinaryUpload";
 import {
   ArrayField,
   Field,
@@ -84,10 +85,17 @@ export default function EditHomePage() {
     setError(null);
     setSubmitting(true);
     try {
-      await setDoc(doc(db, "pages", "home"), {
-        ...d,
-        updatedAt: new Date().toISOString(),
-      });
+      await setDoc(
+        doc(db, "pages", "home"),
+        {
+          ...d,
+          // Clearing an image removes the field so the site falls back to its default photo.
+          heroImage: d.heroImage ?? deleteField(),
+          aboutPreviewImage: d.aboutPreviewImage ?? deleteField(),
+          updatedAt: new Date().toISOString(),
+        },
+        { merge: true },
+      );
       router.push("/admin/pages");
       router.refresh();
     } catch (err) {
@@ -181,6 +189,11 @@ export default function EditHomePage() {
               className={inputClass}
             />
           </Field>
+          <CloudinaryUpload
+            label="Hero photo plate"
+            value={d.heroImage}
+            onChange={(image) => patch("heroImage", image)}
+          />
         </Section>
 
         <Section title="Trust bar (sector strip)">
@@ -264,6 +277,11 @@ export default function EditHomePage() {
                 />
               </>
             )}
+          />
+          <CloudinaryUpload
+            label="About photo"
+            value={d.aboutPreviewImage}
+            onChange={(image) => patch("aboutPreviewImage", image)}
           />
         </Section>
 

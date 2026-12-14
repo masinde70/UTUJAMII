@@ -26,6 +26,20 @@ const sections = [
       "Articles and dispatches displayed at /news. Publish updates and reflections.",
     label: "Dispatches",
   },
+  {
+    title: "Services",
+    href: "/admin/services",
+    description:
+      "Per-service detail pages at /services/[slug]. Edit deep content: why, targets, approach, benefits.",
+    label: "Programs",
+  },
+  {
+    title: "Messages",
+    href: "/admin/messages",
+    description:
+      "Submissions from the public contact form. New notes appear here in real time.",
+    label: "Inbox",
+  },
 ];
 
 export default function AdminDashboard() {

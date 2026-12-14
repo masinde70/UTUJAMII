@@ -43,7 +43,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
               href="/admin"
               className="text-[10px] md:text-[11px] uppercase tracking-[0.3em] text-foreground/50 hover:text-foreground transition-colors"
             >
-              § Editor's Desk
+              § Editor&rsquo;s Desk
             </Link>
             <span className="text-[10px] md:text-[11px] uppercase tracking-[0.3em] text-foreground/50 tabular-nums">
               UTU JAMII · Admin
@@ -62,6 +62,12 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
               </NavLink>
               <NavLink href="/admin/news" pathname={pathname}>
                 News
+              </NavLink>
+              <NavLink href="/admin/services" pathname={pathname}>
+                Services
+              </NavLink>
+              <NavLink href="/admin/messages" pathname={pathname}>
+                Messages
               </NavLink>
             </nav>
             <div className="flex items-center gap-5">

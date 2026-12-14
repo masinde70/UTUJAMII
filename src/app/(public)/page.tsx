@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Hero } from "@/components/Hero";
 import { TrustBar } from "@/components/TrustBar";
 import { AnimatedStats } from "@/components/AnimatedStats";
@@ -44,7 +45,7 @@ export default async function Home() {
               {home.expertiseHeading}
             </h2>
             <div className="col-span-12 md:col-span-3 flex md:justify-end md:items-end mt-6 md:mt-0">
-              <a
+              <Link
                 href="/services"
                 className="group relative text-[12px] uppercase tracking-[0.22em] text-foreground font-medium py-1"
               >
@@ -52,7 +53,7 @@ export default async function Home() {
                   Explore All Services
                   <span className="absolute -bottom-0.5 left-0 w-full h-px bg-accent scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500" />
                 </span>
-              </a>
+              </Link>
             </div>
           </div>
 

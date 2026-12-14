@@ -9,8 +9,18 @@ export const HOME_FALLBACK: HomePage = {
   heroPlateCaption:
     "The environment for a bright future — where business thrives & community flourishes.",
 
+  heroImage: {
+    url: "https://images.unsplash.com/photo-1528605248644-14dd04022da1?q=80&w=1800&auto=format&fit=crop",
+    alt: "Community members sharing a meal together",
+  },
+
   trustBarLabel: "Active Across Sectors",
   trustBarSectors: ["Mining", "Infrastructure", "Energy", "Agriculture", "Healthcare"],
+
+  aboutPreviewImage: {
+    url: "https://images.unsplash.com/photo-1531206715517-5c0ba140b2b8?q=80&w=1800&auto=format&fit=crop",
+    alt: "Utu Jamii community photograph",
+  },
 
   aboutHeading: "Hand in hand, hearts aligned — weaving prosperity, thread by thread.",
   aboutBody1:

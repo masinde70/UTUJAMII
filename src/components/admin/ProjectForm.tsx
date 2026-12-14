@@ -7,13 +7,16 @@ import { doc, getDoc, setDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase/client";
 import { CloudinaryUpload } from "./CloudinaryUpload";
 import { MarkdownEditor } from "./MarkdownEditor";
+import { GalleryField } from "./GalleryField";
 import { Field, inputClass } from "./form-utils";
 import type {
   CmsImage,
   ImpactMetric,
   Project,
+  ProjectCategory,
   ProjectInput,
 } from "@/types/cms";
+import { PROJECT_CATEGORIES } from "@/types/cms";
 
 type Props = {
   initialSlug?: string;
@@ -35,6 +38,9 @@ export function ProjectForm({ initialSlug, initial, mode }: Props) {
   const [slugTouched, setSlugTouched] = useState(mode === "edit");
   const [title, setTitle] = useState(initial?.title ?? "");
   const [client, setClient] = useState(initial?.client ?? "");
+  const [category, setCategory] = useState<ProjectCategory | "">(
+    initial?.category ?? "",
+  );
   const [summary, setSummary] = useState(initial?.summary ?? "");
   const [body, setBody] = useState(initial?.body ?? "");
   const [mainImage, setMainImage] = useState<CmsImage | undefined>(
@@ -95,6 +101,7 @@ export function ProjectForm({ initialSlug, initial, mode }: Props) {
         updatedAt: now,
       };
       if (client) payload.client = client;
+      if (category) payload.category = category;
       if (mainImage) payload.mainImage = mainImage;
       if (gallery.length > 0) payload.gallery = gallery;
       if (metrics.length > 0) payload.impactMetrics = metrics;
@@ -121,6 +128,21 @@ export function ProjectForm({ initialSlug, initial, mode }: Props) {
           onChange={(e) => onTitleChange(e.target.value)}
           className={inputClass}
         />
+      </Field>
+
+      <Field label="Category" hint="Used for filtering on the /projects page.">
+        <select
+          value={category}
+          onChange={(e) => setCategory(e.target.value as ProjectCategory | "")}
+          className={inputClass}
+        >
+          <option value="">— None —</option>
+          {PROJECT_CATEGORIES.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
       </Field>
 
       <Field
@@ -275,56 +297,6 @@ function ImpactMetricsField({
       >
         <Plus size={13} /> Add metric
       </button>
-    </div>
-  );
-}
-
-function GalleryField({
-  gallery,
-  onChange,
-}: {
-  gallery: CmsImage[];
-  onChange: (next: CmsImage[]) => void;
-}) {
-  return (
-    <div className="space-y-3">
-      <label className="block text-[11px] uppercase tracking-[0.22em] text-foreground/65">
-        Gallery{" "}
-        <span className="text-foreground/40 normal-case tracking-normal text-[12px]">
-          (optional)
-        </span>
-      </label>
-      {gallery.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          {gallery.map((img, i) => (
-            <div
-              key={i}
-              className="relative aspect-square bg-surface-alt overflow-hidden border border-foreground/10"
-            >
-              <img
-                src={img.url}
-                alt={img.alt}
-                className="w-full h-full object-cover"
-              />
-              <button
-                type="button"
-                onClick={() => onChange(gallery.filter((_, j) => j !== i))}
-                className="absolute top-2 right-2 bg-background/90 backdrop-blur-sm p-1 hover:bg-background transition-colors"
-                aria-label="Remove image"
-              >
-                <Trash2 size={14} />
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
-      <CloudinaryUpload
-        label=""
-        value={undefined}
-        onChange={(img) => {
-          if (img) onChange([...gallery, img]);
-        }}
-      />
     </div>
   );
 }
