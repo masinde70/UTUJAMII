@@ -43,7 +43,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
               href="/admin"
               className="text-[10px] md:text-[11px] uppercase tracking-[0.3em] text-foreground/50 hover:text-foreground transition-colors"
             >
-              § Editor's Desk
+              § Editor&rsquo;s Desk
             </Link>
             <span className="text-[10px] md:text-[11px] uppercase tracking-[0.3em] text-foreground/50 tabular-nums">
               UTU JAMII · Admin

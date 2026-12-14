@@ -41,7 +41,7 @@ export default function AdminPagesList() {
           </em>
         </h1>
         <p className="col-span-12 md:col-span-4 text-[15px] text-foreground/65 leading-[1.7] mt-4 md:mt-2">
-          Edit content displayed on the public site's anchor pages. Each page
+          Edit content displayed on the public site&rsquo;s anchor pages. Each page
           maps to a Firestore document with named sections.
         </p>
       </div>

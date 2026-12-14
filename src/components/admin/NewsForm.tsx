@@ -2,11 +2,12 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, Trash2 } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase/client";
 import { CloudinaryUpload } from "./CloudinaryUpload";
 import { MarkdownEditor } from "./MarkdownEditor";
+import { GalleryField } from "./GalleryField";
 import { Field, StringArrayField, inputClass } from "./form-utils";
 import type { CmsImage, News, NewsInput } from "@/types/cms";
 
@@ -232,55 +233,5 @@ export function NewsForm({ initialSlug, initial, mode }: Props) {
         </button>
       </div>
     </form>
-  );
-}
-
-function GalleryField({
-  gallery,
-  onChange,
-}: {
-  gallery: CmsImage[];
-  onChange: (next: CmsImage[]) => void;
-}) {
-  return (
-    <div className="space-y-3">
-      <label className="block text-[11px] uppercase tracking-[0.22em] text-foreground/65">
-        Gallery{" "}
-        <span className="text-foreground/40 normal-case tracking-normal text-[12px]">
-          (optional)
-        </span>
-      </label>
-      {gallery.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          {gallery.map((img, i) => (
-            <div
-              key={i}
-              className="relative aspect-square bg-surface-alt overflow-hidden border border-foreground/10"
-            >
-              <img
-                src={img.url}
-                alt={img.alt}
-                className="w-full h-full object-cover"
-              />
-              <button
-                type="button"
-                onClick={() => onChange(gallery.filter((_, j) => j !== i))}
-                className="absolute top-2 right-2 bg-background/90 backdrop-blur-sm p-1 hover:bg-background transition-colors"
-                aria-label="Remove image"
-              >
-                <Trash2 size={14} />
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
-      <CloudinaryUpload
-        label=""
-        value={undefined}
-        onChange={(img) => {
-          if (img) onChange([...gallery, img]);
-        }}
-      />
-    </div>
   );
 }

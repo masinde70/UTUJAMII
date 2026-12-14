@@ -55,7 +55,7 @@ export default function LoginPage() {
               Sign in
             </span>
             <h1 className="font-serif text-[clamp(2rem,4vw,3rem)] font-light text-foreground leading-[1.1]">
-              The editor's{" "}
+              The editor&rsquo;s{" "}
               <em className="not-italic text-foreground/55">desk.</em>
             </h1>
             <p className="text-[14px] text-foreground/65 leading-relaxed">
