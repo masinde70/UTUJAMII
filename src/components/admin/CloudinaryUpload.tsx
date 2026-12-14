@@ -1,14 +1,17 @@
 "use client";
 
 import { useEffect } from "react";
+import Image from "next/image";
 import { CldUploadWidget } from "next-cloudinary";
-import { Upload, X } from "lucide-react";
+import { Plus, Upload, X } from "lucide-react";
 import type { CmsImage } from "@/types/cms";
 
 type Props = {
   value: CmsImage | undefined;
   onChange: (next: CmsImage | undefined) => void;
   label?: string;
+  /** "panel" is the large cover-style box; "tile" fits inside an image grid. */
+  variant?: "panel" | "tile";
 };
 
 function unlockBodyScroll() {
@@ -26,7 +29,12 @@ function isWidgetVisible(): boolean {
   });
 }
 
-export function CloudinaryUpload({ value, onChange, label = "Image" }: Props) {
+export function CloudinaryUpload({
+  value,
+  onChange,
+  label = "Image",
+  variant = "panel",
+}: Props) {
   useEffect(() => {
     const interval = setInterval(() => {
       const locked =
@@ -51,10 +59,13 @@ export function CloudinaryUpload({ value, onChange, label = "Image" }: Props) {
       {value ? (
         <div className="space-y-3">
           <div className="relative aspect-[4/3] bg-surface-alt rounded-lg overflow-hidden border border-foreground/10">
-            <img
+            <Image
               src={value.url}
               alt={value.alt || ""}
-              className="absolute inset-0 w-full h-full object-cover"
+              fill
+              unoptimized
+              sizes="(min-width: 640px) 50vw, 100vw"
+              className="object-cover"
             />
             <button
               type="button"
@@ -90,19 +101,32 @@ export function CloudinaryUpload({ value, onChange, label = "Image" }: Props) {
           onClose={unlockBodyScroll}
           onAbort={unlockBodyScroll}
         >
-          {({ open }) => (
-            <button
-              type="button"
-              onClick={() => open()}
-              className="w-full aspect-[4/3] bg-surface-alt border-2 border-dashed border-foreground/25 rounded-lg flex flex-col items-center justify-center text-foreground/55 hover:border-accent hover:text-accent transition-colors"
-            >
-              <Upload size={32} className="mb-2" />
-              <span className="text-sm font-medium">Upload image</span>
-              <span className="text-xs text-foreground/40 mt-1">
-                JPG, PNG, WebP up to 10 MB
-              </span>
-            </button>
-          )}
+          {({ open }) =>
+            variant === "tile" ? (
+              <button
+                type="button"
+                onClick={() => open()}
+                className="w-full aspect-square bg-surface-alt border border-dashed border-foreground/25 flex flex-col items-center justify-center gap-2 text-foreground/55 hover:border-accent hover:text-accent transition-colors"
+              >
+                <Plus size={22} />
+                <span className="text-[11px] uppercase tracking-[0.22em]">
+                  Add photo
+                </span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => open()}
+                className="w-full aspect-[4/3] bg-surface-alt border-2 border-dashed border-foreground/25 rounded-lg flex flex-col items-center justify-center text-foreground/55 hover:border-accent hover:text-accent transition-colors"
+              >
+                <Upload size={32} className="mb-2" />
+                <span className="text-sm font-medium">Upload image</span>
+                <span className="text-xs text-foreground/40 mt-1">
+                  JPG, PNG, WebP up to 10 MB
+                </span>
+              </button>
+            )
+          }
         </CldUploadWidget>
       )}
     </div>
