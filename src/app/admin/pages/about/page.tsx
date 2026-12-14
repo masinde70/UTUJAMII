@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, Plus, Trash2 } from "lucide-react";
-import { doc, getDoc, setDoc } from "firebase/firestore";
+import { deleteField, doc, getDoc, setDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase/client";
 import { CloudinaryUpload } from "@/components/admin/CloudinaryUpload";
 import {
@@ -33,6 +33,7 @@ export default function EditAboutPage() {
   const [vision, setVision] = useState("");
   const [values, setValues] = useState<ValueItem[]>([]);
   const [team, setTeam] = useState<TeamMember[]>([]);
+  const [heroImage, setHeroImage] = useState<CmsImage | undefined>();
 
   useEffect(() => {
     (async () => {
@@ -44,6 +45,7 @@ export default function EditAboutPage() {
       setVision(data.vision ?? "");
       setValues(data.values ?? []);
       setTeam(data.team ?? []);
+      setHeroImage(data.heroImage ?? ABOUT_FALLBACK.heroImage);
       setLoading(false);
     })();
   }, []);
@@ -61,10 +63,16 @@ export default function EditAboutPage() {
         values,
         team,
       };
-      await setDoc(doc(db, "pages", "about"), {
-        ...payload,
-        updatedAt: new Date().toISOString(),
-      });
+      await setDoc(
+        doc(db, "pages", "about"),
+        {
+          ...payload,
+          // Clearing the image removes the field so the site falls back to its default photo.
+          heroImage: heroImage ?? deleteField(),
+          updatedAt: new Date().toISOString(),
+        },
+        { merge: true },
+      );
       router.push("/admin/pages");
       router.refresh();
     } catch (err) {
@@ -121,6 +129,11 @@ export default function EditAboutPage() {
               className={inputClass}
             />
           </Field>
+          <CloudinaryUpload
+            label="Hero banner photo"
+            value={heroImage}
+            onChange={setHeroImage}
+          />
         </Section>
 
         <Section title="Mission & Vision">

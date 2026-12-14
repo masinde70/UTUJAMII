@@ -4,6 +4,22 @@ export interface CmsImage {
   caption?: string;
 }
 
+export interface CtaLink {
+  label: string;
+  href: string;
+}
+
+export type ProjectCategory =
+  | "Social Inclusivity"
+  | "Corporate Inclusivity"
+  | "Gender Inclusivity";
+
+export const PROJECT_CATEGORIES: ProjectCategory[] = [
+  "Social Inclusivity",
+  "Corporate Inclusivity",
+  "Gender Inclusivity",
+];
+
 export interface ImpactMetric {
   label: string;
   value: string;
@@ -13,6 +29,7 @@ export interface Project {
   id: string;
   title: string;
   client?: string;
+  category?: ProjectCategory;
   summary: string;
   mainImage?: CmsImage;
   gallery?: CmsImage[];
@@ -29,6 +46,7 @@ export interface News {
   title: string;
   publishedAt: string;
   excerpt: string;
+  tags?: string[];
   mainImage?: CmsImage;
   gallery?: CmsImage[];
   body: string;
@@ -49,14 +67,28 @@ export interface TeamMember {
   speciality?: string;
   bio: string;
   photo?: CmsImage;
+  featured?: boolean;
+  qualifications?: string[];
+  beyondProjects?: string;
+}
+
+export interface ImpactStory {
+  title: string;
+  body: string;
 }
 
 export interface AboutPage {
   heading: string;
   intro: string;
+  heroImage?: CmsImage;
+  philosophyQuote?: string;
+  philosophyAttribution?: string;
+  story?: string;
   mission: string;
   vision: string;
   values: ValueItem[];
+  foundationalPrinciples?: string[];
+  impactStories?: ImpactStory[];
   team: TeamMember[];
   updatedAt: string;
 }
@@ -100,6 +132,13 @@ export interface StatItem {
   caption: string;
 }
 
+export interface ThemeBlock {
+  title: string;
+  body: string;
+  primaryCta?: CtaLink;
+  secondaryCta?: CtaLink;
+}
+
 export interface HomePage {
   heroLine1: string;
   heroLine2: string;
@@ -107,13 +146,18 @@ export interface HomePage {
   heroLine3: string;
   heroLine4: string;
   heroPlateCaption: string;
+  heroImage?: CmsImage;
+  heroPrimaryCta?: CtaLink;
+  heroSecondaryCta?: CtaLink;
   trustBarLabel: string;
   trustBarSectors: string[];
   aboutHeading: string;
   aboutBody1: string;
   aboutBody2: string;
   aboutQuote: string;
+  aboutPreviewImage?: CmsImage;
   aboutPrinciples: PrincipleItem[];
+  themeBlocks?: ThemeBlock[];
   expertiseHeading: string;
   expertiseServices: ExpertiseService[];
   testimonials: TestimonialItem[];
@@ -127,6 +171,11 @@ export interface HomePage {
   contactAddress: string;
   contactEmail: string;
   contactPhone: string;
+  contactPhoneSecondary?: string;
+  socialTwitterUrl?: string;
+  socialInstagramUrl?: string;
+  socialFacebookUrl?: string;
+  socialLinkedInUrl?: string;
   updatedAt: string;
 }
 
@@ -157,3 +206,43 @@ export interface ServicesPage {
 }
 
 export type ServicesPageInput = Omit<ServicesPage, "updatedAt">;
+
+export interface Message {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  message: string;
+  createdAt: string;
+  read?: boolean;
+}
+
+export type MessageInput = Omit<Message, "id" | "createdAt" | "read">;
+
+export interface Service {
+  id: string;
+  title: string;
+  tagline?: string;
+  summary: string;
+  whyImportant?: string;
+  serviceOfferings?: string;
+  challenges?: string[];
+  keyTargets?: string[];
+  approach?: string[];
+  strategicBenefits?: string[];
+  researchEvidence?: string;
+  mainImage?: CmsImage;
+  order?: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type ServiceInput = Omit<Service, "id" | "createdAt" | "updatedAt">;
+
+export interface LegalPage {
+  title: string;
+  body: string;
+  updatedAt: string;
+}
+
+export type LegalPageInput = Omit<LegalPage, "updatedAt">;

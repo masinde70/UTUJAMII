@@ -5,6 +5,10 @@ export const ABOUT_FALLBACK: AboutPage = {
     "If you want to go fast, go alone. If you want to go far, go together.",
   intro:
     "UTU JAMII is a Tanzanian organisation dedicated to empowering communities and building a more just and equitable society. We act as a bridge between businesses, government, communities, and other stakeholders — creating the environment for building a bright future together.",
+  heroImage: {
+    url: "https://images.unsplash.com/photo-1528605248644-14dd04022da1?q=80&w=2070&auto=format&fit=crop",
+    alt: "Community members sharing a meal together",
+  },
   mission:
     "To contribute to social change and development for all, in particular women and marginalised groups, through providing consultancy services in participatory community engagement and research, workshops and training facilitation, and capacity development.",
   vision:

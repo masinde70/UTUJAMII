@@ -7,13 +7,19 @@ import type { HomePage } from "@/types/cms";
 
 type AboutPreviewData = Pick<
   HomePage,
-  "aboutHeading" | "aboutBody1" | "aboutBody2" | "aboutQuote" | "aboutPrinciples"
+  | "aboutHeading"
+  | "aboutBody1"
+  | "aboutBody2"
+  | "aboutQuote"
+  | "aboutPrinciples"
+  | "aboutPreviewImage"
 >;
 
 const ROMAN = ["i.", "ii.", "iii.", "iv.", "v.", "vi.", "vii.", "viii."];
 
 export function AboutPreview({ data }: { data?: AboutPreviewData }) {
   const d = data ?? HOME_FALLBACK;
+  const previewImage = d.aboutPreviewImage ?? HOME_FALLBACK.aboutPreviewImage;
   const firstChar = d.aboutBody1.charAt(0);
   const restOfBody1 = d.aboutBody1.slice(1);
   return (
@@ -40,10 +46,13 @@ export function AboutPreview({ data }: { data?: AboutPreviewData }) {
           >
             <div className="relative aspect-[4/5] w-full overflow-hidden bg-muted">
               <div
+                role="img"
+                aria-label={previewImage?.alt || undefined}
                 className="absolute inset-0 bg-cover bg-center transition-transform duration-[1.6s] ease-out hover:scale-[1.03]"
                 style={{
-                  backgroundImage:
-                    "url('https://images.unsplash.com/photo-1531206715517-5c0ba140b2b8?q=80&w=1800&auto=format&fit=crop')",
+                  backgroundImage: previewImage
+                    ? `url('${previewImage.url}')`
+                    : undefined,
                 }}
               />
               {/* Index badge */}

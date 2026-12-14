@@ -63,6 +63,12 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
               <NavLink href="/admin/news" pathname={pathname}>
                 News
               </NavLink>
+              <NavLink href="/admin/services" pathname={pathname}>
+                Services
+              </NavLink>
+              <NavLink href="/admin/messages" pathname={pathname}>
+                Messages
+              </NavLink>
             </nav>
             <div className="flex items-center gap-5">
               <span className="text-[11px] uppercase tracking-[0.22em] text-foreground/50 hidden sm:inline">

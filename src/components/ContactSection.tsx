@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { HOME_FALLBACK } from "@/lib/cms/home-fallback";
@@ -11,13 +11,62 @@ type ContactData = {
   contactPhone: string;
 };
 
+type FormState = "idle" | "submitting" | "success" | "error";
+
+const INPUT_CLASS =
+  "w-full bg-transparent border-b border-border pb-3 text-[14px] text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-foreground transition-colors disabled:opacity-50";
+
 export function ContactSection({ data }: { data?: ContactData }) {
   const d = data ?? HOME_FALLBACK;
   const phoneHref = d.contactPhone.replace(/[^0-9+]/g, "");
+
+  const [state, setState] = useState<FormState>("idle");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    message: "",
+  });
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (state === "submitting") return;
+    setState("submitting");
+    setErrorMessage(null);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const payload = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+      };
+      if (!res.ok || !payload.ok) {
+        setErrorMessage(
+          payload.error ?? "Something went wrong. Please try again.",
+        );
+        setState("error");
+        return;
+      }
+      setState("success");
+    } catch {
+      setErrorMessage(
+        "Network error. Please check your connection and try again.",
+      );
+      setState("error");
+    }
+  }
+
+  function update<K extends keyof typeof form>(key: K, value: string) {
+    setForm((prev) => ({ ...prev, [key]: value }));
+  }
+
   return (
     <section id="contact" className="py-20 md:py-28 bg-surface-alt">
       <div className="container mx-auto px-6 md:px-10">
-        {/* Large CTA headline */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -32,7 +81,6 @@ export function ContactSection({ data }: { data?: ContactData }) {
         </motion.div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20">
-          {/* Left — Contact info */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -76,7 +124,6 @@ export function ContactSection({ data }: { data?: ContactData }) {
             </div>
           </motion.div>
 
-          {/* Right — Contact form */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -84,37 +131,80 @@ export function ContactSection({ data }: { data?: ContactData }) {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="lg:col-span-7"
           >
-            <form className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <input
-                  type="text"
-                  placeholder="Full Name *"
-                  className="w-full bg-transparent border-b border-border pb-3 text-[14px] text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-foreground transition-colors"
-                />
-                <input
-                  type="email"
-                  placeholder="Email Address *"
-                  className="w-full bg-transparent border-b border-border pb-3 text-[14px] text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-foreground transition-colors"
-                />
+            {state === "success" ? (
+              <div role="status" className="border-l-2 border-accent pl-6 py-2">
+                <p className="font-serif text-xl md:text-2xl text-foreground leading-snug mb-3">
+                  Thank you, {form.name.split(" ")[0] || "friend"}.
+                </p>
+                <p className="text-[14px] text-muted-foreground leading-relaxed max-w-md">
+                  Your message has reached us. We&apos;ll be in touch within
+                  two working days.
+                </p>
               </div>
-              <input
-                type="tel"
-                placeholder="Phone Number"
-                className="w-full bg-transparent border-b border-border pb-3 text-[14px] text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-foreground transition-colors"
-              />
-              <textarea
-                rows={4}
-                placeholder="Your Message *"
-                className="w-full bg-transparent border-b border-border pb-3 text-[14px] text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-foreground transition-colors resize-none"
-              />
-              <button
-                type="submit"
-                className="group flex items-center gap-2 bg-primary text-primary-foreground px-8 py-3.5 text-[13px] font-medium uppercase tracking-[0.15em] hover:bg-primary/90 transition-colors"
-              >
-                Send Message
-                <ArrowUpRight size={14} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </button>
-            </form>
+            ) : (
+              <form className="space-y-6" onSubmit={handleSubmit} noValidate>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <input
+                    type="text"
+                    required
+                    aria-label="Full Name"
+                    placeholder="Full Name *"
+                    value={form.name}
+                    onChange={(e) => update("name", e.target.value)}
+                    disabled={state === "submitting"}
+                    className={INPUT_CLASS}
+                  />
+                  <input
+                    type="email"
+                    required
+                    aria-label="Email Address"
+                    placeholder="Email Address *"
+                    value={form.email}
+                    onChange={(e) => update("email", e.target.value)}
+                    disabled={state === "submitting"}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+                <input
+                  type="tel"
+                  aria-label="Phone Number"
+                  placeholder="Phone Number"
+                  value={form.phone}
+                  onChange={(e) => update("phone", e.target.value)}
+                  disabled={state === "submitting"}
+                  className={INPUT_CLASS}
+                />
+                <textarea
+                  rows={4}
+                  required
+                  aria-label="Your Message"
+                  placeholder="Your Message *"
+                  value={form.message}
+                  onChange={(e) => update("message", e.target.value)}
+                  disabled={state === "submitting"}
+                  className={`${INPUT_CLASS} resize-none`}
+                />
+                {state === "error" && errorMessage && (
+                  <p
+                    role="alert"
+                    className="text-[13px] text-accent leading-relaxed"
+                  >
+                    {errorMessage}
+                  </p>
+                )}
+                <button
+                  type="submit"
+                  disabled={state === "submitting"}
+                  className="group flex items-center gap-2 bg-primary text-primary-foreground px-8 py-3.5 text-[13px] font-medium uppercase tracking-[0.15em] hover:bg-primary/90 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+                >
+                  {state === "submitting" ? "Sending…" : "Send Message"}
+                  <ArrowUpRight
+                    size={14}
+                    className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  />
+                </button>
+              </form>
+            )}
           </motion.div>
         </div>
       </div>

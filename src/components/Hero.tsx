@@ -15,10 +15,12 @@ type HeroData = Pick<
   | "heroLine3"
   | "heroLine4"
   | "heroPlateCaption"
+  | "heroImage"
 >;
 
 export function Hero({ data }: { data?: HeroData }) {
   const d = data ?? HOME_FALLBACK;
+  const heroImage = d.heroImage ?? HOME_FALLBACK.heroImage;
   const today = new Date().toLocaleDateString("en-GB", {
     day: "2-digit",
     month: "long",
@@ -122,10 +124,13 @@ export function Hero({ data }: { data?: HeroData }) {
           >
             <div className="relative flex-1 w-full overflow-hidden bg-muted">
               <div
+                role="img"
+                aria-label={heroImage?.alt || undefined}
                 className="absolute inset-0 bg-cover bg-center transition-transform duration-[1.4s] ease-out hover:scale-[1.04]"
                 style={{
-                  backgroundImage:
-                    "url('https://images.unsplash.com/photo-1528605248644-14dd04022da1?q=80&w=1800&auto=format&fit=crop')",
+                  backgroundImage: heroImage
+                    ? `url('${heroImage.url}')`
+                    : undefined,
                 }}
               />
               {/* Plate corner marks */}

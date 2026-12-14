@@ -12,8 +12,10 @@ import type {
   CmsImage,
   ImpactMetric,
   Project,
+  ProjectCategory,
   ProjectInput,
 } from "@/types/cms";
+import { PROJECT_CATEGORIES } from "@/types/cms";
 
 type Props = {
   initialSlug?: string;
@@ -35,6 +37,9 @@ export function ProjectForm({ initialSlug, initial, mode }: Props) {
   const [slugTouched, setSlugTouched] = useState(mode === "edit");
   const [title, setTitle] = useState(initial?.title ?? "");
   const [client, setClient] = useState(initial?.client ?? "");
+  const [category, setCategory] = useState<ProjectCategory | "">(
+    initial?.category ?? "",
+  );
   const [summary, setSummary] = useState(initial?.summary ?? "");
   const [body, setBody] = useState(initial?.body ?? "");
   const [mainImage, setMainImage] = useState<CmsImage | undefined>(
@@ -95,6 +100,7 @@ export function ProjectForm({ initialSlug, initial, mode }: Props) {
         updatedAt: now,
       };
       if (client) payload.client = client;
+      if (category) payload.category = category;
       if (mainImage) payload.mainImage = mainImage;
       if (gallery.length > 0) payload.gallery = gallery;
       if (metrics.length > 0) payload.impactMetrics = metrics;
@@ -121,6 +127,21 @@ export function ProjectForm({ initialSlug, initial, mode }: Props) {
           onChange={(e) => onTitleChange(e.target.value)}
           className={inputClass}
         />
+      </Field>
+
+      <Field label="Category" hint="Used for filtering on the /projects page.">
+        <select
+          value={category}
+          onChange={(e) => setCategory(e.target.value as ProjectCategory | "")}
+          className={inputClass}
+        >
+          <option value="">— None —</option>
+          {PROJECT_CATEGORIES.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
       </Field>
 
       <Field

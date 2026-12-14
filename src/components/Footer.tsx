@@ -115,17 +115,29 @@ export function Footer() {
       {/* Bottom bar */}
       <div className="border-t border-primary-foreground/10">
         <div className="container mx-auto px-6 md:px-10 py-6 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-[12px] text-primary-foreground/40 tracking-wide">
-            &copy; {new Date().getFullYear()} Utu Jamii. All rights reserved.
-          </p>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] text-primary-foreground/40 tracking-wide">
+            <p>&copy; {new Date().getFullYear()} Utu Jamii. All rights reserved.</p>
+            <Link
+              href="/terms"
+              className="hover:text-primary-foreground/70 transition-colors"
+            >
+              Terms
+            </Link>
+            <Link
+              href="/privacy"
+              className="hover:text-primary-foreground/70 transition-colors"
+            >
+              Privacy
+            </Link>
+          </div>
           <div className="flex items-center gap-6">
             <Link href="#" className="group flex items-center gap-1 text-[12px] text-primary-foreground/40 hover:text-primary-foreground/70 transition-colors">
               LinkedIn <ArrowUpRight size={10} />
             </Link>
-            <Link href="#" className="group flex items-center gap-1 text-[12px] text-primary-foreground/40 hover:text-primary-foreground/70 transition-colors">
+            <Link href="https://twitter.com/iGlobalScholars" target="_blank" rel="noopener noreferrer" className="group flex items-center gap-1 text-[12px] text-primary-foreground/40 hover:text-primary-foreground/70 transition-colors">
               Twitter <ArrowUpRight size={10} />
             </Link>
-            <Link href="#" className="group flex items-center gap-1 text-[12px] text-primary-foreground/40 hover:text-primary-foreground/70 transition-colors">
+            <Link href="https://www.instagram.com/iglobal_scholars/" target="_blank" rel="noopener noreferrer" className="group flex items-center gap-1 text-[12px] text-primary-foreground/40 hover:text-primary-foreground/70 transition-colors">
               Instagram <ArrowUpRight size={10} />
             </Link>
             <span aria-hidden className="text-primary-foreground/15">·</span>

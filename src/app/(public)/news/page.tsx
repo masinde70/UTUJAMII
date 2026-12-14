@@ -64,7 +64,7 @@ export default async function NewsPage() {
                 key={article.id}
                 article={article}
                 index={i}
-                featured={i === 1}
+                featured={i % 2 === 1}
               />
             ))}
           </div>

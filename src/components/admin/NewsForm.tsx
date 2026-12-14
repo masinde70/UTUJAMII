@@ -7,7 +7,7 @@ import { doc, getDoc, setDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase/client";
 import { CloudinaryUpload } from "./CloudinaryUpload";
 import { MarkdownEditor } from "./MarkdownEditor";
-import { Field, inputClass } from "./form-utils";
+import { Field, StringArrayField, inputClass } from "./form-utils";
 import type { CmsImage, News, NewsInput } from "@/types/cms";
 
 type Props = {
@@ -47,6 +47,7 @@ export function NewsForm({ initialSlug, initial, mode }: Props) {
     initial?.mainImage,
   );
   const [gallery, setGallery] = useState<CmsImage[]>(initial?.gallery ?? []);
+  const [tags, setTags] = useState<string[]>(initial?.tags ?? []);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -106,6 +107,7 @@ export function NewsForm({ initialSlug, initial, mode }: Props) {
       };
       if (mainImage) payload.mainImage = mainImage;
       if (gallery.length > 0) payload.gallery = gallery;
+      if (tags.length > 0) payload.tags = tags.filter(Boolean);
 
       await setDoc(ref, payload);
       router.push("/admin/news");
@@ -188,6 +190,13 @@ export function NewsForm({ initialSlug, initial, mode }: Props) {
       </Field>
 
       <GalleryField gallery={gallery} onChange={setGallery} />
+
+      <StringArrayField
+        label="Tags"
+        values={tags}
+        onChange={setTags}
+        placeholder="Tag"
+      />
 
       {error && (
         <div
