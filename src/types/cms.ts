@@ -181,11 +181,10 @@ export interface HomePage {
 
 export type HomePageInput = Omit<HomePage, "updatedAt">;
 
+/** One card on the services overview, built from a service document. */
 export interface ServicesPageService {
   number: string;
   title: string;
-  /** Id of the service document this card links to. Survives renames. */
-  serviceSlug?: string;
   targets: string;
   description: string;
   capabilities: string[];
@@ -199,7 +198,6 @@ export interface UniquenessItem {
 export interface ServicesPage {
   heroHeading: string;
   heroIntro: string;
-  services: ServicesPageService[];
   sectorsHeading: string;
   sectors: string[];
   uniquenessHeading: string;
@@ -228,6 +226,10 @@ export interface Service {
   summary: string;
   whyImportant?: string;
   serviceOfferings?: string;
+  /** Short audience line on the services overview, e.g. "Communities, Businesses". */
+  overviewAudience?: string;
+  /** Short capability tags on the services overview. */
+  overviewCapabilities?: string[];
   challenges?: string[];
   keyTargets?: string[];
   approach?: string[];

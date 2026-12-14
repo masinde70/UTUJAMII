@@ -53,6 +53,12 @@ export function ServiceForm({ initialSlug, initial, mode }: Props) {
   const [order, setOrder] = useState<string>(
     initial?.order !== undefined ? String(initial.order) : "",
   );
+  const [overviewAudience, setOverviewAudience] = useState(
+    initial?.overviewAudience ?? "",
+  );
+  const [overviewCapabilities, setOverviewCapabilities] = useState<string[]>(
+    initial?.overviewCapabilities ?? [],
+  );
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -98,6 +104,10 @@ export function ServiceForm({ initialSlug, initial, mode }: Props) {
       if (whyImportant.trim()) payload.whyImportant = whyImportant.trim();
       if (serviceOfferings.trim())
         payload.serviceOfferings = serviceOfferings.trim();
+      if (overviewAudience.trim())
+        payload.overviewAudience = overviewAudience.trim();
+      if (overviewCapabilities.length)
+        payload.overviewCapabilities = overviewCapabilities.filter(Boolean);
       if (challenges.length) payload.challenges = challenges.filter(Boolean);
       if (keyTargets.length) payload.keyTargets = keyTargets.filter(Boolean);
       if (approach.length) payload.approach = approach.filter(Boolean);
@@ -185,6 +195,23 @@ export function ServiceForm({ initialSlug, initial, mode }: Props) {
             className={inputClass}
           />
         </Field>
+        <Field
+          label="Overview audience"
+          hint="Short line on the /services overview card, e.g. Communities, Businesses, Governments."
+        >
+          <input
+            type="text"
+            value={overviewAudience}
+            onChange={(e) => setOverviewAudience(e.target.value)}
+            className={inputClass}
+          />
+        </Field>
+        <StringArrayField
+          label="Overview capabilities"
+          values={overviewCapabilities}
+          onChange={setOverviewCapabilities}
+          placeholder="Capability"
+        />
         <CloudinaryUpload
           label="Cover image"
           value={mainImage}

@@ -4,8 +4,14 @@ import React from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-import { SERVICES_FALLBACK } from "@/lib/cms/services-fallback";
+import {
+  FALLBACK_OVERVIEW_CARDS,
+  SERVICES_FALLBACK,
+} from "@/lib/cms/services-fallback";
+import { sortServicesByOrder } from "@/lib/cms/sort-services";
 import type { Service, ServicesPage, ServicesPageService } from "@/types/cms";
+
+type OverviewCard = ServicesPageService & { id?: string };
 
 export function ServicesPageContent({
   data,
@@ -14,8 +20,6 @@ export function ServicesPageContent({
   data: ServicesPage;
   serviceDocs?: Service[];
 }) {
-  const services =
-    data.services.length > 0 ? data.services : SERVICES_FALLBACK.services;
   const sectors =
     data.sectors.length > 0 ? data.sectors : SERVICES_FALLBACK.sectors;
   const uniqueness =
@@ -23,15 +27,19 @@ export function ServicesPageContent({
       ? data.uniquenessItems
       : SERVICES_FALLBACK.uniquenessItems;
 
-  // Prefer the stored link. Fall back to an exact title match for cards
-  // saved before serviceSlug existed.
-  const slugFor = (item: ServicesPageService) => {
-    if (item.serviceSlug && serviceDocs.some((s) => s.id === item.serviceSlug))
-      return item.serviceSlug;
-    return serviceDocs.find(
-      (s) => s.title.toLowerCase() === item.title.toLowerCase(),
-    )?.id;
-  };
+  // Every service document becomes a card, numbered in service order and
+  // linked to its own page. The curated cards are only a fallback.
+  const cards: OverviewCard[] =
+    serviceDocs.length > 0
+      ? sortServicesByOrder(serviceDocs).map((s, i) => ({
+          id: s.id,
+          number: String(i + 1).padStart(2, "0"),
+          title: s.title,
+          targets: s.overviewAudience ?? "",
+          description: s.summary,
+          capabilities: s.overviewCapabilities ?? [],
+        }))
+      : FALLBACK_OVERVIEW_CARDS;
 
   return (
     <>
@@ -62,8 +70,8 @@ export function ServicesPageContent({
       <section className="pb-20 md:pb-28 bg-background">
         <div className="container mx-auto px-6 md:px-10">
           <div className="space-y-0">
-            {services.map((service, i) => {
-              const slug = slugFor(service);
+            {cards.map((service, i) => {
+              const slug = service.id;
               const ContentInner = (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16">
                   <div className="lg:col-span-5">
